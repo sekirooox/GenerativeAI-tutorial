@@ -52,7 +52,7 @@ class VAEDecoder(nn.Module):
     def forward(self,x:torch.FloatTensor)->torch.FloatTensor:
         for up in self.ups:
             x = up(x)
-            print(x.shape) 
+            # print(x.shape) 
         return x
         
 
@@ -71,7 +71,7 @@ class VAE(nn.Module):
         self.log_var_proj = nn.Linear(feature_dim,config.latent_dim)
         self.feature_proj = nn.Linear(config.latent_dim, feature_dim)
         self.decoder = VAEDecoder(config)
-
+        
     def forward(self,x:torch.FloatTensor)->torch.FloatTensor:
         x = self.encoder(x)
 
@@ -88,7 +88,7 @@ class VAE(nn.Module):
         z = rearrange(z, 'b (c h w)-> b c h w',b=b,c=c,h=h,w=w)
 
         out = self.decoder(z)
-        return out
+        return out,mu,log_var
 
     def _reparmeterize(self, mu:torch.FloatTensor, log_var:torch.FloatTensor)->torch.FloatTensor:
         # std : flatten tensor b d
@@ -107,7 +107,6 @@ if __name__ == '__main__':
     # encoder = VAEEncoder(config)
     # x = torch.randn(1,3,config.img_size,config.img_size)
     # out = encoder(x)
-
     # decoder = VAEDecoder(config)
     # out = decoder(out)
     vae = VAE(config)
